@@ -27,16 +27,22 @@ jobs:
       - name: Extract Claude project
         run: |
           mkdir -p /tmp/visionguide
-          unzip -q VisionGuideAI.zip -d /tmp/visionguide
+          unzip -q "VisionGuideAI (1).zip" -d /tmp/visionguide
 
-          PROJECT_DIR=$(dirname "$(find /tmp/visionguide -type f -name settings.gradle.kts -print -quit)")
+          PROJECT_FILE=$(find /tmp/visionguide -type f -name settings.gradle.kts -print -quit)
 
-          if [ ! -f "$PROJECT_DIR/settings.gradle.kts" ]; then
-            echo "ERROR: Could not find settings.gradle.kts in ZIP"
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: settings.gradle.kts not found in ZIP"
             exit 1
           fi
 
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+
+          echo "Project found at: $PROJECT_DIR"
+
           rsync -a --exclude='.github' "$PROJECT_DIR"/ ./
+
+          echo "Project files extracted successfully."
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
